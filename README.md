@@ -1,6 +1,21 @@
-# Aries Framework Kotlin
+# AriesWallet - Aries Framework Kotlin
 
-Aries Framework Kotlin is an Android framework for [Aries](https://github.com/hyperledger/aries) protocol.
+A comprehensive Android wallet application implementing the [Aries](https://github.com/hyperledger/aries) protocol using Aries Framework Kotlin. AriesWallet enables decentralized identity management, credential exchange, and proof presentation on Android devices.
+
+**Repository:** [https://github.com/arifulandroidios/AriesWallet](https://github.com/arifulandroidios/AriesWallet)
+
+## Overview
+
+AriesWallet is a full-featured digital wallet for managing verifiable credentials and decentralized identities. It implements Aries protocols v1.0 and v2.0 for seamless interoperability with other agents in the decentralized identity ecosystem.
+
+### Key Capabilities
+- Create and manage decentralized identities (DIDs)
+- Exchange credentials with credential issuers
+- Present proofs to credential verifiers
+- DID Exchange and Connection protocols
+- Mediator-based message routing
+- Secure wallet encryption and key management
+- Trust Ping and basic messaging
 
 ## Features
 
@@ -22,6 +37,42 @@ Aries Framework Kotlin supports most of [AIP 1.0](https://github.com/hyperledger
 - ❌ ([RFC 0056](https://github.com/hyperledger/aries-rfcs/blob/main/features/0056-service-decorator/README.md)) Service Decorator
 
 ## Requirements & Installation
+
+### System Requirements
+- **Android:** 7.0+ (API level 24+)
+- **Development Environment:**
+  - Android Studio (latest stable)
+  - JDK 17 or JBR (Java Runtime)
+  - Gradle 8.13+
+
+### Building the Project
+
+1. **Clone the repository:**
+```bash
+git clone https://github.com/arifulandroidios/AriesWallet.git
+cd AriesWallet
+```
+
+2. **Set up environment variables:**
+```powershell
+# Windows - Set GRADLE_USER_HOME to a writable directory
+$env:GRADLE_USER_HOME = "C:\Users\<username>\.gradle"
+[Environment]::SetEnvironmentVariable("GRADLE_USER_HOME", "C:\Users\<username>\.gradle", "User")
+```
+
+3. **Build the debug APK:**
+```bash
+./gradlew assembleDebug
+```
+
+The built APK will be located at: `app/build/outputs/apk/debug/app-debug.apk`
+
+4. **Install on Android device:**
+```bash
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Framework Dependency
 
 Aries Framework Kotlin requires Android 7.0+. It is distributed as a Maven package hosted by GitHub Packages.
 
@@ -48,6 +99,135 @@ allprojects {
     }
 }
 ```
+
+## Project Structure
+
+```
+AriesWallet/
+├── app/                          # Android application
+│   ├── src/main/
+│   │   ├── java/                # Application code
+│   │   │   └── org/hyperledger/ariesproject/
+│   │   │       ├── WalletApp.kt          # App initialization & agent setup
+│   │   │       └── WalletMainActivity.kt # Main UI activity
+│   │   ├── assets/
+│   │   │   └── bcovrin-genesis.txn       # BcovrinTestNet ledger config
+│   │   └── AndroidManifest.xml
+│   └── build.gradle
+│
+├── ariesframework/               # Aries Framework Kotlin library
+│   ├── src/main/java/
+│   │   └── org/hyperledger/ariesframework/
+│   │       ├── agent/           # Agent initialization & coordination
+│   │       ├── connection/      # Connection & DID Exchange protocols
+│   │       ├── credentials/     # Credential issuance (v1.0 & v2.0)
+│   │       ├── proofs/          # Proof presentation protocols
+│   │       ├── anoncreds/       # Anonymous credentials support
+│   │       ├── ledger/          # Ledger operations (VDR)
+│   │       ├── oob/             # Out-of-Band protocol
+│   │       ├── basicmessage/    # Basic message protocol
+│   │       ├── wallet/          # Wallet key management
+│   │       └── ...other services
+│   └── build.gradle
+│
+├── gradle/                       # Gradle wrapper
+├── build.gradle                  # Root build configuration
+├── gradle.properties             # Gradle properties & JVM settings
+├── settings.gradle               # Project settings
+└── README.md                     # This file
+```
+
+## Architecture
+
+### Agent-Based Architecture
+AriesWallet uses an agent-based pattern where the `Agent` class coordinates all Aries protocol operations:
+
+```
+┌─────────────────────────────────────┐
+│   WalletApp / WalletMainActivity    │
+│   (UI & Lifecycle)                  │
+└──────────────┬──────────────────────┘
+               │
+┌──────────────▼──────────────────────┐
+│   Agent (Core Coordinator)          │
+├─────────────────────────────────────┤
+│  ├─ ConnectionService / OOB         │
+│  ├─ CredentialService (v1 & v2)     │
+│  ├─ ProofService                    │
+│  ├─ LedgerService (VDR)             │
+│  ├─ BasicMessageService             │
+│  └─ MessageDispatcher               │
+└──────────────┬──────────────────────┘
+               │
+┌──────────────▼──────────────────────┐
+│   Wallet & Storage Layer            │
+├─────────────────────────────────────┤
+│  ├─ ConnectionRepository            │
+│  ├─ CredentialExchangeRepository    │
+│  └─ Other Record Repositories       │
+└──────────────┬──────────────────────┘
+               │
+┌──────────────▼──────────────────────┐
+│   Encrypted Wallet & Local Storage  │
+└─────────────────────────────────────┘
+```
+
+### Protocol Implementation
+- **Connection Protocol (RFC 0160):** DIDComm connection establishment
+- **DID Exchange (RFC 0023):** Modern connection protocol (AIP 2.0)
+- **Out-of-Band (RFC 0434):** Invitation and routing protocols
+- **Credentials v1.0 (RFC 0036):** Indy credential issuance
+- **Credentials v2.0:** Modern format for credential exchange
+- **Proof (RFC 0037):** Zero-knowledge proof presentation
+- **Basic Message (RFC 0095):** Text messaging between agents
+- **Mediator Protocol (RFC 0211):** Message routing through mediators
+
+## Quick Start
+
+Get AriesWallet running in 4 steps:
+
+1. **Build the APK:**
+   ```bash
+   ./gradlew assembleDebug
+   ```
+
+2. **Install on device:**
+   ```bash
+   adb install app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+3. **Launch the app** and wait for wallet initialization
+
+4. **Scan a connection invitation QR code** to connect with an issuer or verifier
+
+The agent will automatically handle credential offers and proof requests based on your configured event handlers.
+
+## Configuration
+
+### WalletApp.kt
+The main application file where the Agent is initialized. Key configurations:
+
+```kotlin
+val config = AgentConfig(
+    walletKey = key,                           // Wallet encryption key
+    genesisPath = genesisFile.absolutePath,     // Ledger config file
+    mediatorConnectionsInvite = mediatorUrl,    // Mediator routing
+    mediatorPickupStrategy = MediatorPickupStrategy.Implicit,
+    label = "AriesWallet",
+    autoAcceptCredential = AutoAcceptCredential.Never,
+    autoAcceptProof = AutoAcceptProof.Never,
+)
+```
+
+### Ledger Configuration
+- **Genesis File:** `app/src/main/assets/bcovrin-genesis.txn`
+- **Ledger:** BcovrinTestNet (Sovrin BcovrinDev)
+- **URL:** Located at `138.197.138.255`
+
+### Mediator Configuration
+- **Endpoint:** `https://public.mediator.indiciotech.io`
+- **Pickup Strategy:** Implicit (automatic message retrieval)
+- **Protocol:** RFC 0211 Mediator Coordination
 
 ## Usage
 
@@ -173,16 +353,104 @@ For your information, Aries Framework Kotlin refers to [Aries Framework Swift](h
 
 ## Sample App
 
-`app` directory contains an Android sample app that demonstrates how to use Aries Framework Kotlin. The app receives a connection invitation from a QR code or from a URL input and handles credential offers and proof requests.
+The `app` directory contains the AriesWallet Android application that demonstrates how to use Aries Framework Kotlin.
 
-The agent is created in the `WalletApp.kt` file and you can set a mediator connection invitation url there, if you want.
+### Key Files
 
-There is a genesis files in the `app/src/main/assets` directory.
-- `bcovrin-genesis.txn` is for the [GreenLight Dev Ledger](http://dev.greenlight.bcovrin.vonx.io/)
+- **WalletApp.kt** - Application initialization and Agent setup
+  - Creates the Agent instance
+  - Initializes wallet and wallet database
+  - Sets mediator configuration
+  
+- **WalletMainActivity.kt** - Main UI Activity
+  - Handles wallet initialization UI flow
+  - Displays wallet status and events
+  - Manages connection and credential interfaces
+  - 60-second timeout for wallet initialization
+
+- **Genesis Files** - Ledger configuration
+  - `app/src/main/assets/bcovrin-genesis.txn` - BcovrinTestNet configuration
+
+### Framework Components
+
+The wallet implements the complete Aries Framework Kotlin module including:
+
+**Services:**
+- Connection Service - Connection establishment and DID exchange
+- Credential Service - v1.0 and v2.0 credential protocols
+- Proof Service - Proof request and presentation
+- Ledger Service - Blockchain operations via Indy VDR
+- OOB Service - Out-of-Band invitations and routing
+- Basic Message Service - Text messaging
+
+**Handlers:**
+- Connection Request/Response Handlers
+- Credential Offer/Request/Issue/Ack Handlers (v1 & v2)
+- Proof Request/Presentation/Ack Handlers
+- Trust Ping Handlers
+
+**Storage:**
+- Connection Records
+- Credential Exchange Records  
+- Proof Records
+- Wallet Encryption
+
+## Troubleshooting
+
+### Build Issues
+
+**Gradle Wrapper Download Failures:**
+```powershell
+# Set GRADLE_USER_HOME to a writable directory
+$env:GRADLE_USER_HOME = "C:\Users\<username>\.gradle"
+[Environment]::SetEnvironmentVariable("GRADLE_USER_HOME", "C:\Users\<username>\.gradle", "User")
+```
+
+**Clean and Rebuild:**
+```bash
+./gradlew clean
+./gradlew assembleDebug
+```
+
+### Runtime Issues
+
+**Wallet Initialization Timeout:**
+- Ensure device has internet connectivity
+- Check that ledger is reachable (138.197.138.255)
+- Verify mediator is accessible (public.mediator.indiciotech.io)
+- Check JVM args in gradle.properties: `-Xmx4g`
+
+**Ledger Connection Errors:**
+- Confirm genesis file is in app/src/main/assets/
+- Check device network connectivity
+- Verify BcovrinTestNet is accessible
+
+**Mediator Issues:**
+- Ensure mediator URL is correct: `https://public.mediator.indiciotech.io`
+- Check MediatorPickupStrategy is set to Implicit
+- Verify connection invitation URL format
+
+### Debugging
+
+Enable logcat filtering to monitor app activity:
+```bash
+adb logcat | grep -i "demo\|error\|wallet"
+```
+
+Key log tags:
+- `demo` - General application logging
+- `org.hyperledger.ariesframework` - Framework logs
+- `Agent` - Agent operations
 
 ## Contributing
 
-We welcome contributions to Aries Framework Kotlin. Please see our [Developer Guide](DEVELOP.md) for more information.
+We welcome contributions to AriesWallet and Aries Framework Kotlin. Please see our [Developer Guide](DEVELOP.md) for more information.
+
+### Development Setup
+1. Follow the Building the Project section above
+2. Review DEVELOP.md for architecture and coding standards
+3. Run tests: `./gradlew test`
+4. Submit pull requests with clear descriptions
 
 ## License
 
